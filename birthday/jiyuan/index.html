@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#05020d">
 <title>生日快乐，继源</title>
+<link rel="preload" as="image" href="memories/memory-01.jpg" media="(min-width:681px)" fetchpriority="high">
+<link rel="preload" as="image" href="memories/mobile-01.jpg" media="(max-width:680px)" fetchpriority="high">
 <style>
   :root{
     --bg:#05020d;--ink:#f8f4ff;--muted:#a99cc4;
@@ -1027,6 +1029,7 @@
       const captions = MEMORY_CAPTIONS[year];
       return {
         src: `memories/memory-${n}.jpg`,
+        mobile: `memories/mobile-${n}.jpg`,
         thumb: `memories/thumb-${n}.jpg`,
         year: String(year),
         caption: captions[i % captions.length]
@@ -1045,20 +1048,98 @@
   let memoryBuilt = false;
   let memoryRaf = 0;
   let memorySwapTimer = 0;
+  let memoryRequestToken = 0;
+  let memoryThumbObserver = null;
+  const memoryImageCache = new Map();
+  const memoryImagePending = new Map();
+
+  function memorySource(item) {
+    return isMobile() ? item.mobile : item.src;
+  }
+
+  function preloadAheadCount() {
+    const connection = navigator.connection || {};
+    if (connection.saveData || /(^|-)2g$/.test(connection.effectiveType || "")) return 1;
+    return isMobile() ? 2 : 4;
+  }
+
+  function preloadMemory(index, priority = "auto") {
+    const item = MEMORIES[(index + MEMORIES.length) % MEMORIES.length];
+    if (!item) return Promise.resolve(null);
+    const source = memorySource(item);
+    if (memoryImageCache.has(source)) return Promise.resolve(memoryImageCache.get(source));
+    if (memoryImagePending.has(source)) return memoryImagePending.get(source);
+    const image = new Image();
+    image.decoding = "async";
+    if ("fetchPriority" in image) image.fetchPriority = priority;
+    const pending = new Promise((resolve) => {
+      image.onload = () => {
+        memoryImageCache.set(source, image);
+        memoryImagePending.delete(source);
+        trimMemoryCache();
+        resolve(image);
+      };
+      image.onerror = () => {
+        memoryImagePending.delete(source);
+        resolve(null);
+      };
+      image.src = source;
+    });
+    memoryImagePending.set(source, pending);
+    return pending;
+  }
+
+  function trimMemoryCache() {
+    if (memoryImageCache.size <= 9) return;
+    const keep = new Set();
+    for (let offset = -1; offset <= preloadAheadCount() + 1; offset++) {
+      keep.add(memorySource(MEMORIES[(memoryIndex + offset + MEMORIES.length) % MEMORIES.length]));
+    }
+    for (const key of memoryImageCache.keys()) {
+      if (memoryImageCache.size <= 8) break;
+      if (!keep.has(key)) memoryImageCache.delete(key);
+    }
+  }
+
+  function preloadMemoryAround(index) {
+    preloadMemory(index, "high");
+    const ahead = preloadAheadCount();
+    for (let offset = 1; offset <= ahead; offset++) preloadMemory(index + offset, "low");
+    preloadMemory(index - 1, "low");
+  }
 
   function buildMemoryStrip() {
     if (memoryBuilt) return;
     memoryBuilt = true;
     memoryTotal.textContent = String(MEMORIES.length).padStart(2, "0");
+    if ("IntersectionObserver" in window) {
+      memoryThumbObserver = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+          const image = entry.target;
+          if (image.dataset.src) {
+            image.src = image.dataset.src;
+            delete image.dataset.src;
+          }
+          memoryThumbObserver.unobserve(image);
+        });
+      }, { root: memoryStrip, rootMargin: "420px 0px" });
+    }
     MEMORIES.forEach((item, i) => {
       const btn = document.createElement("button");
       btn.type = "button";
       btn.className = "memory-thumb";
       btn.setAttribute("aria-label", `${item.year} 年的回忆 ${i + 1}`);
       const img = document.createElement("img");
-      img.src = item.thumb;
       img.alt = "";
       img.loading = "lazy";
+      img.decoding = "async";
+      if (memoryThumbObserver) {
+        img.dataset.src = item.thumb;
+        memoryThumbObserver.observe(img);
+      } else {
+        img.src = item.thumb;
+      }
       btn.appendChild(img);
       btn.addEventListener("click", () => showMemory(i));
       memoryStrip.appendChild(btn);
@@ -1069,14 +1150,31 @@
     if (!memoryBuilt) buildMemoryStrip();
     memoryIndex = (index + MEMORIES.length) % MEMORIES.length;
     const item = MEMORIES[memoryIndex];
+    const source = memorySource(item);
+    const token = ++memoryRequestToken;
     clearTimeout(memorySwapTimer);
-    memoryImg.classList.add("swapping");
-    memorySwapTimer = setTimeout(() => {
-      memoryImg.src = item.src;
-      memoryBlur.src = item.src;
+    const applyImage = () => {
+      if (token !== memoryRequestToken) return;
+      memoryImg.classList.add("swapping");
+      memoryImg.src = source;
+      memoryBlur.src = source;
       memoryImg.alt = `彭继源 ${item.year} 年的回忆照片`;
-      memoryImg.onload = () => memoryImg.classList.remove("swapping");
-    }, 110);
+      const reveal = () => requestAnimationFrame(() => memoryImg.classList.remove("swapping"));
+      if (memoryImg.complete) setTimeout(reveal, 24);
+      else memoryImg.onload = reveal;
+    };
+    if (memoryImageCache.has(source)) {
+      memorySwapTimer = setTimeout(applyImage, 80);
+    } else {
+      preloadMemory(memoryIndex, "high").then((image) => {
+        if (token !== memoryRequestToken) return;
+        if (!image) {
+          applyImage();
+          return;
+        }
+        memorySwapTimer = setTimeout(applyImage, 40);
+      });
+    }
     memoryYear.textContent = item.year;
     memoryText.textContent = item.caption;
     memoryNow.textContent = String(memoryIndex + 1).padStart(2, "0");
@@ -1084,9 +1182,7 @@
     Array.from(memoryStrip.children).forEach((btn, i) => btn.classList.toggle("active", i === memoryIndex));
     const active = memoryStrip.children[memoryIndex];
     if (active) memoryStrip.scrollTo({ left: active.offsetLeft - memoryStrip.clientWidth / 2 + active.clientWidth / 2, behavior: "smooth" });
-    const next = MEMORIES[(memoryIndex + 1) % MEMORIES.length];
-    const preload = new Image();
-    preload.src = next.src;
+    preloadMemoryAround(memoryIndex);
     if (autoplay && current === "memory") scheduleMemory();
   }
 
@@ -1106,7 +1202,13 @@
 
   function startMemory() {
     if (!memoryBuilt) buildMemoryStrip();
-    if (!memoryImg.getAttribute("src")) showMemory(0, false);
+    if (!memoryImg.getAttribute("src")) {
+      preloadMemory(0, "high");
+      preloadMemory(1, "high");
+      showMemory(0, false);
+    } else {
+      preloadMemoryAround(memoryIndex);
+    }
     scheduleMemory();
   }
 
@@ -1276,6 +1378,7 @@
     clearTimeout(musicTimer);
     musicTimer = null;
     musicScheduled = true;
+    refreshSoundLabel();
     const token = musicToken;
     const isMemory = musicTheme === "memory";
     const melody = isMemory ? MEMORY_MELODY : MELODY;
@@ -1284,7 +1387,7 @@
     const t0 = audioCtx.currentTime + 0.08;
     let t = t0;
     for (const [freq, beats] of melody) {
-      tone(freq, t, beats * beat * 0.96, isMemory ? 0.095 : 0.14, isMemory);
+      tone(freq, t, beats * beat * 0.96, isMemory ? 0.12 : 0.15, isMemory);
       t += beats * beat;
     }
     musicTimer = setTimeout(() => {
@@ -1314,24 +1417,29 @@
     musicTimer = setTimeout(() => {
       musicTimer = null;
       if (!soundOn || musicTheme !== theme || !audioCtx) return;
-      musicGain.gain.setTargetAtTime(0.5, audioCtx.currentTime, 0.22);
+      musicGain.gain.setTargetAtTime(0.72, audioCtx.currentTime, 0.22);
       scheduleMusic();
     }, 240);
+  }
+
+  function refreshSoundLabel() {
+    const btn = $("#soundBtn");
+    btn.classList.toggle("on", soundOn);
+    btn.setAttribute("aria-pressed", String(soundOn));
+    const running = audioCtx && audioCtx.state === "running";
+    $("#soundLabel").textContent = soundOn ? (running ? "音乐开" : "轻触开音乐") : "音乐关";
   }
 
   function setSound(on, silent) {
     const ac = initAudio();
     if (!ac) return;
     soundOn = on;
-    const btn = $("#soundBtn");
-    btn.classList.toggle("on", on);
-    btn.setAttribute("aria-pressed", String(on));
-    $("#soundLabel").textContent = on ? "音乐开" : "音乐关";
+    refreshSoundLabel();
     if (on) {
       musicToken++;
       activeVoices = activeVoices.filter((v) => v.end > audioCtx.currentTime);
       musicGain.gain.cancelScheduledValues(ac.currentTime);
-      musicGain.gain.setTargetAtTime(0.5, ac.currentTime, 0.25);
+      musicGain.gain.setTargetAtTime(0.72, ac.currentTime, 0.25);
       if (!musicTimer) scheduleMusic();
     } else {
       musicToken++;
@@ -1721,13 +1829,22 @@
   const unlockMusic = () => {
     const ac = initAudio();
     if (!ac) return;
-    ac.resume().then(() => {
+    const startMusic = () => {
+      refreshSoundLabel();
       if (soundOn && !musicTimer && !musicScheduled) scheduleMusic();
-    }).catch(() => {});
+    };
+    if (ac.state === "running") startMusic();
+    else ac.resume().then(startMusic).catch(() => {});
   };
-  window.addEventListener("pointerdown", unlockMusic, { once: true, capture: true, passive: true });
-  window.addEventListener("keydown", unlockMusic, { once: true, capture: true });
-  setTimeout(() => setSound(true, true), 380);
+  document.addEventListener("pointerdown", unlockMusic, { capture: true, passive: true });
+  document.addEventListener("touchstart", unlockMusic, { capture: true, passive: true });
+  document.addEventListener("keydown", unlockMusic, { capture: true });
+  document.addEventListener("scroll", unlockMusic, { capture: true, passive: true });
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden) unlockMusic();
+  });
+  setTimeout(() => setSound(true, true), 120);
+  setTimeout(unlockMusic, 900);
 })();
 </script>
 </body>
