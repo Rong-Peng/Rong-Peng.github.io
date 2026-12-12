@@ -987,7 +987,6 @@
     { src: "memories/memory-07.jpg", thumb: "memories/thumb-07.jpg", year: "2015", caption: "不用修图的照片，反而最珍贵。" },
     { src: "memories/memory-08.jpg", thumb: "memories/thumb-08.jpg", year: "2015", caption: "家里热热闹闹，就是最好的日子。" },
     { src: "memories/memory-09.jpg", thumb: "memories/thumb-09.jpg", year: "2015", caption: "每年生日，都有人认真为你点蜡烛。" },
-    { src: "memories/memory-10.jpg", thumb: "memories/thumb-10.jpg", year: "2015", caption: "春天一来，我们就一起往外跑。" },
     { src: "memories/memory-11.jpg", thumb: "memories/thumb-11.jpg", year: "2015", caption: "你负责长大，我负责偷偷记住。" },
     { src: "memories/memory-12.jpg", thumb: "memories/thumb-12.jpg", year: "2015", caption: "那天你玩得特别开心，我在旁边看了很久。" },
     { src: "memories/memory-13.jpg", thumb: "memories/thumb-13.jpg", year: "2015", caption: "天冷了，我们靠得更近一点。" },
@@ -1099,7 +1098,10 @@
   function go(name) {
     if (!started && name !== "intro") return;
     if (!order.includes(name)) return;
-    if (current === "memory" && name !== "memory") stopMemory();
+    if (current === "memory" && name !== "memory") {
+      stopMemory();
+      setMusicTheme("birthday");
+    }
     if (current === "cake" && name !== "cake") stopMic(true);
     if (name !== "photo") {
       finaleToken++;
@@ -1119,7 +1121,10 @@
     updateDots(name);
     if (name === "letter") startLetter();
     if (name === "poem") playPoem();
-    if (name === "memory") startMemory();
+    if (name === "memory") {
+      startMemory();
+      setMusicTheme("memory");
+    }
     if (name === "photo") startFinale();
     if (name === "intro" && !textParticles.length) {
       introStarted = false;
@@ -1158,6 +1163,7 @@
   let musicTimer = null;
   let musicToken = 0;
   let activeVoices = [];
+  let musicTheme = "birthday";
 
   function initAudio() {
     if (!audioCtx) {
@@ -1181,7 +1187,7 @@
     return audioCtx;
   }
 
-  const N = { G4: 392.0, A4: 440.0, B4: 493.88, C5: 523.25, D5: 587.33, E5: 659.25, F5: 698.46, G5: 783.99 };
+  const N = { C4: 261.63, D4: 293.66, E4: 329.63, F4: 349.23, G4: 392.0, A4: 440.0, B4: 493.88, C5: 523.25, D5: 587.33, E5: 659.25, F5: 698.46, G5: 783.99 };
   const MELODY = [
     [N.G4, .5], [N.G4, .5], [N.A4, 1], [N.G4, 1], [N.C5, 1], [N.B4, 2],
     [N.G4, .5], [N.G4, .5], [N.A4, 1], [N.G4, 1], [N.D5, 1], [N.C5, 2],
@@ -1190,8 +1196,17 @@
   ];
   const BEAT = 0.55;
   const LOOP_LEN = MELODY.reduce((sum, n) => sum + n[1], 0) * BEAT;
+  const MEMORY_MELODY = [
+    [N.C4, 1], [N.E4, 1], [N.G4, 2],
+    [N.E4, 1], [N.G4, 1], [N.C5, 2],
+    [N.A4, 1], [N.C5, 1], [N.E5, 2],
+    [N.D5, 1], [N.C5, 1], [N.G4, 2],
+    [N.F4, 1], [N.A4, 1], [N.C5, 2],
+    [N.G4, 1], [N.E4, 1], [N.C4, 2]
+  ];
+  const MEMORY_BEAT = 0.74;
 
-  function tone(freq, t0, dur, vol = 0.12) {
+  function tone(freq, t0, dur, vol = 0.12, soft = false) {
     if (!audioCtx) return;
     const g = audioCtx.createGain();
     g.gain.setValueAtTime(0.0001, t0);
@@ -1199,17 +1214,17 @@
     g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur * 0.94);
     g.connect(musicGain);
     const o1 = audioCtx.createOscillator();
-    o1.type = "triangle";
+    o1.type = soft ? "sine" : "triangle";
     o1.frequency.setValueAtTime(freq, t0);
     o1.connect(g);
     const g2 = audioCtx.createGain();
-    g2.gain.value = 0.18;
+    g2.gain.value = soft ? 0.1 : 0.18;
     const o2 = audioCtx.createOscillator();
     o2.type = "sine";
     o2.frequency.setValueAtTime(freq * 2, t0);
     o2.connect(g2).connect(g);
     const g3 = audioCtx.createGain();
-    g3.gain.value = 0.1;
+    g3.gain.value = soft ? 0.055 : 0.1;
     const o3 = audioCtx.createOscillator();
     o3.type = "sine";
     o3.frequency.setValueAtTime(freq / 2, t0);
@@ -1221,17 +1236,52 @@
 
   function scheduleMusic() {
     if (!musicGain || !soundOn) return;
+    if (audioCtx.state !== "running") {
+      clearTimeout(musicTimer);
+      musicTimer = setTimeout(scheduleMusic, 280);
+      return;
+    }
+    clearTimeout(musicTimer);
+    musicTimer = null;
     const token = musicToken;
+    const isMemory = musicTheme === "memory";
+    const melody = isMemory ? MEMORY_MELODY : MELODY;
+    const beat = isMemory ? MEMORY_BEAT : BEAT;
+    const loopLength = melody.reduce((sum, n) => sum + n[1], 0) * beat;
     const t0 = audioCtx.currentTime + 0.08;
     let t = t0;
-    for (const [freq, beats] of MELODY) {
-      tone(freq, t, beats * BEAT * 0.94, 0.14);
-      t += beats * BEAT;
+    for (const [freq, beats] of melody) {
+      tone(freq, t, beats * beat * 0.96, isMemory ? 0.095 : 0.14, isMemory);
+      t += beats * beat;
     }
     musicTimer = setTimeout(() => {
       if (!soundOn || token !== musicToken) return;
       scheduleMusic();
-    }, (LOOP_LEN + 2.6) * 1000);
+    }, (loopLength + (isMemory ? 3.8 : 2.6)) * 1000);
+  }
+
+  function setMusicTheme(theme) {
+    if (theme === musicTheme) return;
+    musicTheme = theme;
+    musicToken++;
+    clearTimeout(musicTimer);
+    musicTimer = null;
+    for (const v of activeVoices) {
+      try { v.o1.stop(); } catch (e) {}
+      try { v.o2.stop(); } catch (e) {}
+      try { v.o3.stop(); } catch (e) {}
+    }
+    activeVoices = [];
+    if (!soundOn || !audioCtx) return;
+    const now = audioCtx.currentTime;
+    musicGain.gain.cancelScheduledValues(now);
+    musicGain.gain.setTargetAtTime(0.0001, now, 0.1);
+    musicTimer = setTimeout(() => {
+      musicTimer = null;
+      if (!soundOn || musicTheme !== theme || !audioCtx) return;
+      musicGain.gain.setTargetAtTime(0.5, audioCtx.currentTime, 0.22);
+      scheduleMusic();
+    }, 240);
   }
 
   function setSound(on, silent) {
@@ -1552,6 +1602,7 @@
     $("#poem").classList.remove("play");
     $("#photoStage").classList.remove("show");
     stopMemory();
+    musicTheme = "birthday";
     memoryIndex = 0;
     memoryProgress.style.width = "0%";
     showMemory(0, false);
@@ -1627,6 +1678,17 @@
   } else {
     updateDots("intro");
   }
+
+  const unlockMusic = () => {
+    const ac = initAudio();
+    if (!ac) return;
+    ac.resume().then(() => {
+      if (soundOn) scheduleMusic();
+    }).catch(() => {});
+  };
+  window.addEventListener("pointerdown", unlockMusic, { once: true, capture: true, passive: true });
+  window.addEventListener("keydown", unlockMusic, { once: true, capture: true });
+  setTimeout(() => setSound(true, true), 380);
 })();
 </script>
 </body>
