@@ -977,26 +977,61 @@
   let finaleToken = 0;
   let finaleTimers = [];
 
-  const MEMORIES = [
-    { src: "memories/memory-01.jpg", thumb: "memories/thumb-01.jpg", year: "2014", caption: "我们还很小，挤在一个镜头里就能笑很久。" },
-    { src: "memories/memory-02.jpg", thumb: "memories/thumb-02.jpg", year: "2014", caption: "冬天很冷，但你总有用不完的劲儿。" },
-    { src: "memories/memory-03.jpg", thumb: "memories/thumb-03.jpg", year: "2014", caption: "那些普通的家庭合照，后来成了最想回去的日子。" },
-    { src: "memories/memory-04.jpg", thumb: "memories/thumb-04.jpg", year: "2014", caption: "你小时候笑起来，眼睛会弯成一条线。" },
-    { src: "memories/memory-05.jpg", thumb: "memories/thumb-05.jpg", year: "2015", caption: "你长大一点，我还是习惯把你护在身边。" },
-    { src: "memories/memory-06.jpg", thumb: "memories/thumb-06.jpg", year: "2015", caption: "吵过、闹过，最后还是会站在一起。" },
-    { src: "memories/memory-07.jpg", thumb: "memories/thumb-07.jpg", year: "2015", caption: "不用修图的照片，反而最珍贵。" },
-    { src: "memories/memory-08.jpg", thumb: "memories/thumb-08.jpg", year: "2015", caption: "家里热热闹闹，就是最好的日子。" },
-    { src: "memories/memory-09.jpg", thumb: "memories/thumb-09.jpg", year: "2015", caption: "每年生日，都有人认真为你点蜡烛。" },
-    { src: "memories/memory-11.jpg", thumb: "memories/thumb-11.jpg", year: "2015", caption: "你负责长大，我负责偷偷记住。" },
-    { src: "memories/memory-12.jpg", thumb: "memories/thumb-12.jpg", year: "2015", caption: "那天你玩得特别开心，我在旁边看了很久。" },
-    { src: "memories/memory-13.jpg", thumb: "memories/thumb-13.jpg", year: "2015", caption: "天冷了，我们靠得更近一点。" },
-    { src: "memories/memory-14.jpg", thumb: "memories/thumb-14.jpg", year: "2015", caption: "镜头里是我们，镜头外是家。" },
-    { src: "memories/memory-15.jpg", thumb: "memories/thumb-15.jpg", year: "2016", caption: "后来你开始长高，照片里的位置也慢慢变了。" },
-    { src: "memories/memory-16.jpg", thumb: "memories/thumb-16.jpg", year: "2016", caption: "但有些习惯没变，比如还是喜欢黏在一起。" },
-    { src: "memories/memory-17.jpg", thumb: "memories/thumb-17.jpg", year: "2016", caption: "家就是这样，不用说什么，也会觉得安心。" },
-    { src: "memories/memory-18.jpg", thumb: "memories/thumb-18.jpg", year: "2017", caption: "再后来，你有了自己的心事，也慢慢长成了大人。" },
-    { src: "memories/memory-19.jpg", thumb: "memories/thumb-19.jpg", year: "2025", caption: "后来，你有了自己的小事业。认真生活的样子，真的很帅。" }
-  ];
+  const MEMORY_GROUPS = [[2014, 24], [2015, 55], [2016, 3], [2017, 2], [2025, 2]];
+  const MEMORY_CAPTIONS = {
+    2014: [
+      "那一年，我们还住在彼此最熟悉的日常里。",
+      "旧照片有点糊，记忆却一直很清楚。",
+      "你一回头，就能看见我在身后。",
+      "小时候的日子很慢，快乐却很简单。",
+      "镜头装不下整个童年，只留下这些瞬间。",
+      "我们一起长大的那些年，真好。",
+      "那时候的你，笑起来没有一点点心事。",
+      "普通的一天，后来也变成了很想念的一天。",
+      "家里的灯、门口的风，还有并肩站着的我们。",
+      "照片会旧，但一起长大的记忆不会。"
+    ],
+    2015: [
+      "你慢慢长高，我们并肩的样子还是没变。",
+      "吵吵闹闹的日子，回头一看全是热闹。",
+      "那一年我们一起去了很多地方。",
+      "你负责笑，我负责把这一刻记下来。",
+      "有些瞬间不用摆拍，就已经很好看了。",
+      "家里有你，总是多一份烟火气。",
+      "春天、夏天、冬天，都被留在了照片里。",
+      "你长大一点，我的牵挂也多一点。",
+      "我们在镜头里挤一挤，就成了完整的一张。",
+      "这些看起来普通的照片，其实最舍不得删。",
+      "每次翻到这里，都像又回到那个下午。",
+      "你小时候的认真劲儿，现在也还在。"
+    ],
+    2016: [
+      "后来又长大一岁，照片里的你更懂事了。",
+      "日子往前走，家人的位置一直都在。",
+      "有些陪伴不用多说，照片都记得。"
+    ],
+    2017: [
+      "你有了自己的心事，也开始走向更大的世界。",
+      "无论走多远，家里总有一盏灯为你亮着。"
+    ],
+    2025: [
+      "后来，你有了自己的小事业。认真生活的样子，真的很帅。",
+      "长大后的你，依然是我们最骄傲的少年。"
+    ]
+  };
+  let memoryNumber = 0;
+  const MEMORIES = MEMORY_GROUPS.flatMap(([year, count]) =>
+    Array.from({ length: count }, (_, i) => {
+      const n = String(++memoryNumber).padStart(2, "0");
+      const captions = MEMORY_CAPTIONS[year];
+      return {
+        src: `memories/memory-${n}.jpg`,
+        thumb: `memories/thumb-${n}.jpg`,
+        year: String(year),
+        caption: captions[i % captions.length]
+      };
+    })
+  );
   const memoryImg = $("#memoryImg");
   const memoryBlur = $("#memoryBlur");
   const memoryYear = $("#memoryYear");
