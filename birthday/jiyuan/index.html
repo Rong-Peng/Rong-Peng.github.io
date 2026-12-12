@@ -347,8 +347,8 @@
       </div>
       <div class="intro-space" aria-hidden="true"></div>
       <div class="intro-cta" id="introCta">
-        <p>有一封信，穿过烟花来到你面前</p>
-        <button class="btn btn-primary" data-goto="letter" id="openLetter" type="button">收下这封信</button>
+        <p>有些时光，想先带你回去看看</p>
+        <button class="btn btn-primary" data-goto="memory" id="openMemory" type="button">先看看回忆录</button>
         <span class="intro-hint">点击夜空，可以放一朵烟花</span>
       </div>
     </div>
@@ -364,7 +364,7 @@
         <div class="sign">—— 永远站你这边的我</div>
         <div class="seal" aria-hidden="true">生日<br>快乐</div>
       </article>
-      <button class="btn" data-goto="poem" type="button">收下这封信 <span aria-hidden="true">→</span></button>
+      <button class="btn" data-goto="poem" type="button">看看藏在开头的话 <span aria-hidden="true">→</span></button>
     </div>
   </section>
 
@@ -383,7 +383,7 @@
       </div>
       <p class="poem-answer">连起来是：<strong>彭继源生日快乐</strong></p>
       <div class="poem-seal" aria-hidden="true">财源<br>滚滚</div>
-      <button class="btn btn-primary" data-goto="memory" type="button">翻开回忆录 <span aria-hidden="true">→</span></button>
+      <button class="btn btn-primary" data-goto="cake" type="button">把祝福收好，去许个愿 <span aria-hidden="true">→</span></button>
     </div>
   </section>
 
@@ -402,7 +402,7 @@
         </div>
         <div class="memory-side">
           <p class="memory-label">Memory archive</p>
-          <p class="memory-count"><b id="memoryNow">01</b> / <span id="memoryTotal">19</span></p>
+          <p class="memory-count"><b id="memoryNow">01</b> / <span id="memoryTotal">86</span></p>
           <h3 class="memory-text" id="memoryText">我们还很小，挤在一个镜头里就能笑很久。</h3>
           <p class="memory-caption" id="memoryCaption">这些不是精心挑过的照片，只是我们一起走过的日子。</p>
           <div class="memory-progress" aria-hidden="true"><i id="memoryProgress"></i></div>
@@ -414,7 +414,7 @@
         </div>
       </div>
       <div class="memory-strip" id="memoryStrip" aria-label="回忆照片列表"></div>
-      <button class="btn btn-primary" data-goto="cake" type="button">看完回忆，去许个愿 <span aria-hidden="true">→</span></button>
+      <button class="btn btn-primary" data-goto="letter" type="button">看完回忆，收下这封信 <span aria-hidden="true">→</span></button>
     </div>
   </section>
 
@@ -482,9 +482,9 @@
 
 <nav class="dots" aria-label="场景导航">
   <button class="dot active" type="button" data-dot="intro" aria-label="开场" aria-current="step"></button>
+  <button class="dot" type="button" data-dot="memory" aria-label="回忆录" disabled></button>
   <button class="dot" type="button" data-dot="letter" aria-label="生日信" disabled></button>
   <button class="dot" type="button" data-dot="poem" aria-label="藏头诗" disabled></button>
-  <button class="dot" type="button" data-dot="memory" aria-label="回忆录" disabled></button>
   <button class="dot" type="button" data-dot="cake" aria-label="许愿" disabled></button>
   <button class="dot" type="button" data-dot="photo" aria-label="照片" disabled></button>
 </nav>
@@ -967,7 +967,7 @@
      ============================================================ */
   const scenes = $$(".scene");
   const dots = $$(".dot");
-  const order = ["intro", "letter", "poem", "memory", "cake", "photo"];
+  const order = ["intro", "memory", "letter", "poem", "cake", "photo"];
   let current = "intro";
   let started = false;
   let soundOn = false;
@@ -1168,19 +1168,19 @@
     }
   }
 
-  function enterLetter() {
-    if (current === "letter") return;
+  function enterMemory() {
+    if (current === "memory") return;
     started = true;
     setSound(true, true);
     dissolveText();
     burst(W / 2, H * 0.37, { count: 90, power: 6, hue: 44, type: "willow" });
-    setTimeout(() => go("letter"), 260);
+    setTimeout(() => go("memory"), 260);
   }
 
-  $("#openLetter").addEventListener("click", enterLetter);
+  $("#openMemory").addEventListener("click", enterMemory);
   $$("[data-goto]").forEach((btn) => {
     btn.addEventListener("click", () => {
-      if (btn.dataset.goto === "letter") { enterLetter(); return; }
+      if (btn.id === "openMemory") return;
       started = true;
       go(btn.dataset.goto);
     });
@@ -1231,38 +1231,32 @@
   ];
   const BEAT = 0.55;
   const LOOP_LEN = MELODY.reduce((sum, n) => sum + n[1], 0) * BEAT;
-  const MEMORY_MELODY = [
-    [N.C4, 1], [N.E4, 1], [N.G4, 2],
-    [N.E4, 1], [N.G4, 1], [N.C5, 2],
-    [N.A4, 1], [N.C5, 1], [N.E5, 2],
-    [N.D5, 1], [N.C5, 1], [N.G4, 2],
-    [N.F4, 1], [N.A4, 1], [N.C5, 2],
-    [N.G4, 1], [N.E4, 1], [N.C4, 2]
-  ];
-  const MEMORY_BEAT = 0.74;
+  const MEMORY_MELODY = MELODY;
+  const MEMORY_BEAT = 0.72;
 
   function tone(freq, t0, dur, vol = 0.12, soft = false) {
     if (!audioCtx) return;
     const g = audioCtx.createGain();
     g.gain.setValueAtTime(0.0001, t0);
-    g.gain.exponentialRampToValueAtTime(vol, t0 + 0.012);
-    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur * 0.94);
+    g.gain.exponentialRampToValueAtTime(vol, t0 + (soft ? 0.024 : 0.01));
+    g.gain.exponentialRampToValueAtTime(vol * 0.28, t0 + Math.min(0.32, dur * 0.28));
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
     g.connect(musicGain);
     const o1 = audioCtx.createOscillator();
-    o1.type = soft ? "sine" : "triangle";
+    o1.type = "sine";
     o1.frequency.setValueAtTime(freq, t0);
     o1.connect(g);
     const g2 = audioCtx.createGain();
-    g2.gain.value = soft ? 0.1 : 0.18;
+    g2.gain.value = soft ? 0.1 : 0.14;
     const o2 = audioCtx.createOscillator();
     o2.type = "sine";
-    o2.frequency.setValueAtTime(freq * 2, t0);
+    o2.frequency.setValueAtTime(freq * 2.01, t0);
     o2.connect(g2).connect(g);
     const g3 = audioCtx.createGain();
-    g3.gain.value = soft ? 0.055 : 0.1;
+    g3.gain.value = soft ? 0.025 : 0.04;
     const o3 = audioCtx.createOscillator();
     o3.type = "sine";
-    o3.frequency.setValueAtTime(freq / 2, t0);
+    o3.frequency.setValueAtTime(freq * 3.99, t0);
     o3.connect(g3).connect(g);
     o1.start(t0); o2.start(t0); o3.start(t0);
     o1.stop(t0 + dur); o2.stop(t0 + dur); o3.stop(t0 + dur);
@@ -1292,7 +1286,7 @@
     musicTimer = setTimeout(() => {
       if (!soundOn || token !== musicToken) return;
       scheduleMusic();
-    }, (loopLength + (isMemory ? 3.8 : 2.6)) * 1000);
+    }, (loopLength + (isMemory ? 2.2 : 1.1)) * 1000);
   }
 
   function setMusicTheme(theme) {
