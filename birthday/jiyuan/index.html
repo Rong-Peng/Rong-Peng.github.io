@@ -114,6 +114,41 @@
   .poem-seal{margin-top:12px;width:50px;height:50px;border:2px solid rgba(255,110,140,.55);border-radius:50%;display:grid;place-items:center;font-family:var(--serif);font-size:11px;line-height:1.15;letter-spacing:.1em;color:rgba(255,140,165,.78);transform:rotate(-8deg);opacity:0;transition:opacity .9s ease 1.7s}
   .poem.play ~ .poem-seal{opacity:1}
 
+  /* Memories */
+  .memory-inner{position:relative;height:100%;justify-content:center;gap:14px}
+  .memory-inner::before{content:"";position:absolute;left:50%;top:48%;width:min(860px,94vw);height:min(680px,78vh);transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(ellipse,rgba(255,190,118,.16),rgba(255,126,91,.06) 46%,transparent 72%);filter:blur(30px);pointer-events:none}
+  .memory-head{position:relative;z-index:1;text-align:center}
+  .memory-kicker{margin:0;font-size:10px;letter-spacing:.4em;text-transform:uppercase;color:rgba(255,219,165,.58)}
+  .memory-head h2{margin:9px 0 0;font-family:var(--serif);font-size:clamp(24px,3.5vw,34px);font-weight:500;letter-spacing:.12em;color:#fff2dc}
+  .memory-sub{margin:8px 0 0;font-size:clamp(11px,1.5vw,13px);letter-spacing:.13em;color:rgba(255,236,211,.52)}
+  .memory-card{position:relative;z-index:1;display:grid;grid-template-columns:minmax(0,1.22fr) minmax(220px,.78fr);gap:18px;width:min(820px,94vw);padding:12px 14px 14px;border-radius:4px;background:linear-gradient(145deg,#fff8e9 0%,#f7e8ce 58%,#efd7b6 100%);box-shadow:0 34px 80px rgba(0,0,0,.42),inset 0 0 0 1px rgba(113,72,40,.14);transform:rotate(-.45deg)}
+  .memory-card::before{content:"";position:absolute;left:50%;top:-10px;width:92px;height:22px;transform:translateX(-50%) rotate(-1deg);background:rgba(255,235,188,.58);box-shadow:0 2px 5px rgba(79,42,20,.1);backdrop-filter:blur(2px)}
+  .memory-photo{position:relative;height:clamp(300px,46vh,460px);overflow:hidden;background:#241510;border:1px solid rgba(87,49,27,.2);box-shadow:inset 0 0 0 1px rgba(255,255,255,.24)}
+  .memory-blur,.memory-img{position:absolute;inset:0;width:100%;height:100%}
+  .memory-blur{object-fit:cover;opacity:.52;filter:blur(26px) saturate(.9) brightness(.72);transform:scale(1.14)}
+  .memory-img{z-index:2;object-fit:contain;filter:saturate(.92) sepia(.07) contrast(.98);transition:opacity .45s ease}
+  .memory-img.swapping{opacity:0}
+  .memory-year{position:absolute;left:14px;top:14px;z-index:3;padding:5px 9px;border:1px solid rgba(255,235,191,.46);border-radius:999px;background:rgba(51,27,17,.48);font-size:10px;letter-spacing:.2em;color:#ffe7b6;backdrop-filter:blur(8px)}
+  .memory-side{display:flex;flex-direction:column;justify-content:center;padding:8px 8px 5px 2px;color:#493427}
+  .memory-label{margin:0;font-size:9px;letter-spacing:.34em;text-transform:uppercase;color:rgba(103,65,42,.48)}
+  .memory-count{margin:10px 0 0;font-family:var(--serif);font-size:12px;letter-spacing:.18em;color:rgba(90,52,32,.48)}
+  .memory-count b{font-size:28px;font-weight:500;color:#6b3e27}
+  .memory-text{margin:16px 0 0;font-family:var(--hand);font-size:clamp(20px,2.25vw,27px);font-weight:400;line-height:1.55;letter-spacing:.035em;color:#513829}
+  .memory-caption{margin:12px 0 0;font-size:12px;line-height:1.75;letter-spacing:.08em;color:rgba(91,57,39,.6)}
+  .memory-progress{height:2px;margin-top:22px;overflow:hidden;border-radius:99px;background:rgba(113,70,43,.14)}
+  .memory-progress i{display:block;width:0;height:100%;border-radius:99px;background:linear-gradient(90deg,#c3864c,#d95f79);box-shadow:0 0 8px rgba(205,104,94,.35)}
+  .memory-controls{display:flex;align-items:center;gap:8px;margin-top:12px}
+  .memory-btn{display:grid;place-items:center;width:34px;height:34px;padding:0;border:1px solid rgba(102,63,38,.18);border-radius:50%;background:rgba(255,251,240,.58);color:#70422c;font:inherit;cursor:pointer;transition:.25s}
+  .memory-btn:hover{background:#70422c;color:#fff5e4;transform:translateY(-1px)}
+  .memory-hint{margin:10px 0 0;font-size:10px;line-height:1.6;letter-spacing:.08em;color:rgba(94,61,43,.45)}
+  .memory-strip{position:relative;z-index:1;display:flex;gap:5px;width:min(820px,94vw);padding:4px 1px 5px;overflow-x:auto;scrollbar-width:none}
+  .memory-strip::-webkit-scrollbar{display:none}
+  .memory-thumb{flex:0 0 auto;width:42px;height:42px;padding:2px;border:1px solid rgba(255,235,205,.16);border-radius:3px;background:rgba(255,241,211,.08);cursor:pointer;opacity:.55;transition:.28s}
+  .memory-thumb img{display:block;width:100%;height:100%;object-fit:cover;filter:saturate(.82) sepia(.08)}
+  .memory-thumb:hover,.memory-thumb.active{opacity:1;border-color:rgba(255,211,141,.72);transform:translateY(-2px)}
+  .memory-thumb.active{box-shadow:0 0 0 2px rgba(255,205,126,.15),0 6px 16px rgba(0,0,0,.28)}
+  .scene[data-scene="memory"] .inner > .btn{margin-top:2px}
+
   /* Cake */
   .cake-inner{height:100%;justify-content:space-between;padding:clamp(2px,2vh,24px) 0}
   .cake-kicker{margin:0;font-size:10px;letter-spacing:.4em;color:rgba(255,255,255,.42);text-transform:uppercase}
@@ -258,6 +293,31 @@
     .wish-msg{margin-top:10px}
     .to-photo{margin-top:10px}
     .dots{bottom:10px}
+    .memory-inner{gap:9px}
+    .memory-head h2{font-size:24px;margin-top:5px}
+    .memory-sub{display:none}
+    .memory-card{padding:9px 11px 11px;gap:12px}
+    .memory-photo{height:clamp(220px,40vh,310px)}
+    .memory-text{margin-top:8px;font-size:19px;line-height:1.42}
+    .memory-caption{display:none}
+    .memory-progress{margin-top:12px}
+    .memory-hint{display:none}
+    .memory-strip{padding-top:1px}
+    .memory-thumb{width:34px;height:34px}
+  }
+  @media (max-width:740px){
+    .memory-inner{justify-content:flex-start;padding-top:2px}
+    .memory-card{grid-template-columns:1fr;gap:10px;width:min(420px,94vw);padding:10px 10px 12px;transform:rotate(-.3deg)}
+    .memory-photo{height:min(42vh,370px)}
+    .memory-side{padding:0 5px 2px;text-align:center}
+    .memory-label,.memory-count{display:none}
+    .memory-text{font-size:clamp(19px,5vw,23px);margin-top:0}
+    .memory-caption{display:none}
+    .memory-progress{margin-top:12px}
+    .memory-controls{justify-content:center}
+    .memory-hint{display:none}
+    .memory-strip{width:min(420px,94vw);justify-content:flex-start}
+    .memory-thumb{width:38px;height:38px}
   }
   @media (prefers-reduced-motion:reduce){
     *,*::before,*::after{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important}
@@ -323,7 +383,38 @@
       </div>
       <p class="poem-answer">连起来是：<strong>彭继源生日快乐</strong></p>
       <div class="poem-seal" aria-hidden="true">财源<br>滚滚</div>
-      <button class="btn btn-primary" data-goto="cake" type="button">去吹蜡烛 <span aria-hidden="true">→</span></button>
+      <button class="btn btn-primary" data-goto="memory" type="button">翻开回忆录 <span aria-hidden="true">→</span></button>
+    </div>
+  </section>
+
+  <section class="scene" data-scene="memory" aria-label="回忆录" aria-hidden="true">
+    <div class="inner memory-inner">
+      <div class="memory-head">
+        <p class="memory-kicker">Before you grew up</p>
+        <h2>有些时光，我一直替你留着</h2>
+        <p class="memory-sub">从那个总跟在身后的小尾巴，到现在独当一面的大人。</p>
+      </div>
+      <div class="memory-card">
+        <div class="memory-photo">
+          <img class="memory-blur" id="memoryBlur" alt="" aria-hidden="true">
+          <img class="memory-img" id="memoryImg" alt="彭继源的成长回忆">
+          <span class="memory-year" id="memoryYear">2014</span>
+        </div>
+        <div class="memory-side">
+          <p class="memory-label">Memory archive</p>
+          <p class="memory-count"><b id="memoryNow">01</b> / <span id="memoryTotal">19</span></p>
+          <h3 class="memory-text" id="memoryText">我们还很小，挤在一个镜头里就能笑很久。</h3>
+          <p class="memory-caption" id="memoryCaption">这些不是精心挑过的照片，只是我们一起走过的日子。</p>
+          <div class="memory-progress" aria-hidden="true"><i id="memoryProgress"></i></div>
+          <div class="memory-controls">
+            <button class="memory-btn" id="memoryPrev" type="button" aria-label="上一张回忆">←</button>
+            <button class="memory-btn" id="memoryNext" type="button" aria-label="下一张回忆">→</button>
+          </div>
+          <p class="memory-hint">照片会自己慢慢翻，也可以点下面小图。</p>
+        </div>
+      </div>
+      <div class="memory-strip" id="memoryStrip" aria-label="回忆照片列表"></div>
+      <button class="btn btn-primary" data-goto="cake" type="button">看完回忆，去许个愿 <span aria-hidden="true">→</span></button>
     </div>
   </section>
 
@@ -393,6 +484,7 @@
   <button class="dot active" type="button" data-dot="intro" aria-label="开场" aria-current="step"></button>
   <button class="dot" type="button" data-dot="letter" aria-label="生日信" disabled></button>
   <button class="dot" type="button" data-dot="poem" aria-label="藏头诗" disabled></button>
+  <button class="dot" type="button" data-dot="memory" aria-label="回忆录" disabled></button>
   <button class="dot" type="button" data-dot="cake" aria-label="许愿" disabled></button>
   <button class="dot" type="button" data-dot="photo" aria-label="照片" disabled></button>
 </nav>
@@ -659,6 +751,7 @@
     if (sceneName === "intro") { gap = 1100; count = 50; power = 4.5; }
     else if (sceneName === "letter") { gap = 3300; count = 34; power = 3.4; }
     else if (sceneName === "poem") { gap = 2700; count = 42; power = 3.8; }
+    else if (sceneName === "memory") { gap = 5200; count = 24; power = 2.9; }
     else { gap = 1150; count = 66; power = 5.0; }
     nextAmbient = now + gap + Math.random() * 850;
     if (reduceMotion && Math.random() > 0.4) return;
@@ -874,7 +967,7 @@
      ============================================================ */
   const scenes = $$(".scene");
   const dots = $$(".dot");
-  const order = ["intro", "letter", "poem", "cake", "photo"];
+  const order = ["intro", "letter", "poem", "memory", "cake", "photo"];
   let current = "intro";
   let started = false;
   let soundOn = false;
@@ -883,6 +976,114 @@
   let letterBusy = false;
   let finaleToken = 0;
   let finaleTimers = [];
+
+  const MEMORIES = [
+    { src: "memories/memory-01.jpg", thumb: "memories/thumb-01.jpg", year: "2014", caption: "我们还很小，挤在一个镜头里就能笑很久。" },
+    { src: "memories/memory-02.jpg", thumb: "memories/thumb-02.jpg", year: "2014", caption: "冬天很冷，但你总有用不完的劲儿。" },
+    { src: "memories/memory-03.jpg", thumb: "memories/thumb-03.jpg", year: "2014", caption: "那些普通的家庭合照，后来成了最想回去的日子。" },
+    { src: "memories/memory-04.jpg", thumb: "memories/thumb-04.jpg", year: "2014", caption: "你小时候笑起来，眼睛会弯成一条线。" },
+    { src: "memories/memory-05.jpg", thumb: "memories/thumb-05.jpg", year: "2015", caption: "你长大一点，我还是习惯把你护在身边。" },
+    { src: "memories/memory-06.jpg", thumb: "memories/thumb-06.jpg", year: "2015", caption: "吵过、闹过，最后还是会站在一起。" },
+    { src: "memories/memory-07.jpg", thumb: "memories/thumb-07.jpg", year: "2015", caption: "不用修图的照片，反而最珍贵。" },
+    { src: "memories/memory-08.jpg", thumb: "memories/thumb-08.jpg", year: "2015", caption: "家里热热闹闹，就是最好的日子。" },
+    { src: "memories/memory-09.jpg", thumb: "memories/thumb-09.jpg", year: "2015", caption: "每年生日，都有人认真为你点蜡烛。" },
+    { src: "memories/memory-10.jpg", thumb: "memories/thumb-10.jpg", year: "2015", caption: "春天一来，我们就一起往外跑。" },
+    { src: "memories/memory-11.jpg", thumb: "memories/thumb-11.jpg", year: "2015", caption: "你负责长大，我负责偷偷记住。" },
+    { src: "memories/memory-12.jpg", thumb: "memories/thumb-12.jpg", year: "2015", caption: "那天你玩得特别开心，我在旁边看了很久。" },
+    { src: "memories/memory-13.jpg", thumb: "memories/thumb-13.jpg", year: "2015", caption: "天冷了，我们靠得更近一点。" },
+    { src: "memories/memory-14.jpg", thumb: "memories/thumb-14.jpg", year: "2015", caption: "镜头里是我们，镜头外是家。" },
+    { src: "memories/memory-15.jpg", thumb: "memories/thumb-15.jpg", year: "2016", caption: "后来你开始长高，照片里的位置也慢慢变了。" },
+    { src: "memories/memory-16.jpg", thumb: "memories/thumb-16.jpg", year: "2016", caption: "但有些习惯没变，比如还是喜欢黏在一起。" },
+    { src: "memories/memory-17.jpg", thumb: "memories/thumb-17.jpg", year: "2016", caption: "家就是这样，不用说什么，也会觉得安心。" },
+    { src: "memories/memory-18.jpg", thumb: "memories/thumb-18.jpg", year: "2017", caption: "再后来，你有了自己的心事，也慢慢长成了大人。" },
+    { src: "memories/memory-19.jpg", thumb: "memories/thumb-19.jpg", year: "2025", caption: "后来，你有了自己的小事业。认真生活的样子，真的很帅。" }
+  ];
+  const memoryImg = $("#memoryImg");
+  const memoryBlur = $("#memoryBlur");
+  const memoryYear = $("#memoryYear");
+  const memoryText = $("#memoryText");
+  const memoryNow = $("#memoryNow");
+  const memoryTotal = $("#memoryTotal");
+  const memoryStrip = $("#memoryStrip");
+  const memoryProgress = $("#memoryProgress");
+  let memoryIndex = 0;
+  let memoryBuilt = false;
+  let memoryRaf = 0;
+  let memorySwapTimer = 0;
+
+  function buildMemoryStrip() {
+    if (memoryBuilt) return;
+    memoryBuilt = true;
+    memoryTotal.textContent = String(MEMORIES.length).padStart(2, "0");
+    MEMORIES.forEach((item, i) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "memory-thumb";
+      btn.setAttribute("aria-label", `${item.year} 年的回忆 ${i + 1}`);
+      const img = document.createElement("img");
+      img.src = item.thumb;
+      img.alt = "";
+      img.loading = "lazy";
+      btn.appendChild(img);
+      btn.addEventListener("click", () => showMemory(i));
+      memoryStrip.appendChild(btn);
+    });
+  }
+
+  function showMemory(index, autoplay = true) {
+    if (!memoryBuilt) buildMemoryStrip();
+    memoryIndex = (index + MEMORIES.length) % MEMORIES.length;
+    const item = MEMORIES[memoryIndex];
+    clearTimeout(memorySwapTimer);
+    memoryImg.classList.add("swapping");
+    memorySwapTimer = setTimeout(() => {
+      memoryImg.src = item.src;
+      memoryBlur.src = item.src;
+      memoryImg.alt = `彭继源 ${item.year} 年的回忆照片`;
+      memoryImg.onload = () => memoryImg.classList.remove("swapping");
+    }, 110);
+    memoryYear.textContent = item.year;
+    memoryText.textContent = item.caption;
+    memoryNow.textContent = String(memoryIndex + 1).padStart(2, "0");
+    memoryProgress.style.width = "0%";
+    Array.from(memoryStrip.children).forEach((btn, i) => btn.classList.toggle("active", i === memoryIndex));
+    const active = memoryStrip.children[memoryIndex];
+    if (active) memoryStrip.scrollTo({ left: active.offsetLeft - memoryStrip.clientWidth / 2 + active.clientWidth / 2, behavior: "smooth" });
+    const next = MEMORIES[(memoryIndex + 1) % MEMORIES.length];
+    const preload = new Image();
+    preload.src = next.src;
+    if (autoplay && current === "memory") scheduleMemory();
+  }
+
+  function scheduleMemory() {
+    cancelAnimationFrame(memoryRaf);
+    const startedAt = performance.now();
+    const duration = 4600;
+    const tick = (now) => {
+      if (current !== "memory") return;
+      const progress = Math.min(1, (now - startedAt) / duration);
+      memoryProgress.style.width = `${progress * 100}%`;
+      if (progress < 1) memoryRaf = requestAnimationFrame(tick);
+      else showMemory(memoryIndex + 1);
+    };
+    memoryRaf = requestAnimationFrame(tick);
+  }
+
+  function startMemory() {
+    if (!memoryBuilt) buildMemoryStrip();
+    if (!memoryImg.getAttribute("src")) showMemory(0, false);
+    scheduleMemory();
+  }
+
+  function stopMemory() {
+    cancelAnimationFrame(memoryRaf);
+    memoryRaf = 0;
+  }
+
+  $("#memoryPrev").addEventListener("click", () => showMemory(memoryIndex - 1));
+  $("#memoryNext").addEventListener("click", () => showMemory(memoryIndex + 1));
+  buildMemoryStrip();
+  showMemory(0, false);
 
   function updateDots(name) {
     const idx = order.indexOf(name);
@@ -898,6 +1099,7 @@
   function go(name) {
     if (!started && name !== "intro") return;
     if (!order.includes(name)) return;
+    if (current === "memory" && name !== "memory") stopMemory();
     if (current === "cake" && name !== "cake") stopMic(true);
     if (name !== "photo") {
       finaleToken++;
@@ -917,6 +1119,7 @@
     updateDots(name);
     if (name === "letter") startLetter();
     if (name === "poem") playPoem();
+    if (name === "memory") startMemory();
     if (name === "photo") startFinale();
     if (name === "intro" && !textParticles.length) {
       introStarted = false;
@@ -1348,6 +1551,10 @@
     $("#letterSkip").style.display = "";
     $("#poem").classList.remove("play");
     $("#photoStage").classList.remove("show");
+    stopMemory();
+    memoryIndex = 0;
+    memoryProgress.style.width = "0%";
+    showMemory(0, false);
     cakeBlown = false;
     cakeEl.classList.remove("blown");
     cakeStage.classList.remove("blown");
@@ -1385,6 +1592,7 @@
   document.addEventListener("click", (e) => {
     if (e.target.closest("button, a, input")) return;
     if (current === "letter" && e.target.closest(".letter")) return;
+    if (current === "memory") return;
     if (!soundOn && current === "intro") setSound(true, true);
     const x = e.clientX;
     const y = e.clientY;
