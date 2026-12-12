@@ -339,7 +339,7 @@
 </header>
 
 <main>
-  <section class="scene is-active" data-scene="intro" aria-label="开场">
+  <section class="scene" data-scene="intro" aria-label="开场" aria-hidden="true">
     <h1 class="sr-only">生日快乐，彭继源</h1>
     <div class="inner intro-inner">
       <div class="intro-top">
@@ -387,7 +387,7 @@
     </div>
   </section>
 
-  <section class="scene" data-scene="memory" aria-label="回忆录" aria-hidden="true">
+  <section class="scene is-active" data-scene="memory" aria-label="回忆录" aria-hidden="false">
     <div class="inner memory-inner">
       <div class="memory-head">
         <p class="memory-kicker">Before you grew up</p>
@@ -481,8 +481,7 @@
 </main>
 
 <nav class="dots" aria-label="场景导航">
-  <button class="dot active" type="button" data-dot="intro" aria-label="开场" aria-current="step"></button>
-  <button class="dot" type="button" data-dot="memory" aria-label="回忆录" disabled></button>
+  <button class="dot active" type="button" data-dot="memory" aria-label="回忆录" aria-current="step"></button>
   <button class="dot" type="button" data-dot="letter" aria-label="生日信" disabled></button>
   <button class="dot" type="button" data-dot="poem" aria-label="藏头诗" disabled></button>
   <button class="dot" type="button" data-dot="cake" aria-label="许愿" disabled></button>
@@ -514,7 +513,7 @@
   const shooting = [];
   let lastT = performance.now();
   let nextAmbient = 0;
-  let sceneName = "intro";
+  let sceneName = "memory";
   let textPhase = "none";
   let introStarted = false;
   let textFormedAt = 0;
@@ -745,6 +744,10 @@
 
   function ambient(now) {
     if (now < nextAmbient) return;
+    if (sceneName === "memory") {
+      nextAmbient = now + 2400;
+      return;
+    }
     let gap;
     let count;
     let power;
@@ -960,16 +963,14 @@
   });
   requestAnimationFrame(frame);
 
-  if (!bootJump || bootJump === "intro") setTimeout(startIntroShow, 850);
-
   /* ============================================================
      UI flow
      ============================================================ */
   const scenes = $$(".scene");
   const dots = $$(".dot");
-  const order = ["intro", "memory", "letter", "poem", "cake", "photo"];
-  let current = "intro";
-  let started = false;
+  const order = ["memory", "letter", "poem", "cake", "photo"];
+  let current = "memory";
+  let started = true;
   let soundOn = false;
   let typingTimer = null;
   let letterTyped = false;
@@ -1197,6 +1198,7 @@
   let musicGain = null;
   let musicTimer = null;
   let musicToken = 0;
+  let musicScheduled = false;
   let activeVoices = [];
   let musicTheme = "birthday";
 
@@ -1270,8 +1272,10 @@
       musicTimer = setTimeout(scheduleMusic, 280);
       return;
     }
+    if (musicScheduled) return;
     clearTimeout(musicTimer);
     musicTimer = null;
+    musicScheduled = true;
     const token = musicToken;
     const isMemory = musicTheme === "memory";
     const melody = isMemory ? MEMORY_MELODY : MELODY;
@@ -1285,6 +1289,7 @@
     }
     musicTimer = setTimeout(() => {
       if (!soundOn || token !== musicToken) return;
+      musicScheduled = false;
       scheduleMusic();
     }, (loopLength + (isMemory ? 2.2 : 1.1)) * 1000);
   }
@@ -1293,6 +1298,7 @@
     if (theme === musicTheme) return;
     musicTheme = theme;
     musicToken++;
+    musicScheduled = false;
     clearTimeout(musicTimer);
     musicTimer = null;
     for (const v of activeVoices) {
@@ -1329,6 +1335,7 @@
       if (!musicTimer) scheduleMusic();
     } else {
       musicToken++;
+      musicScheduled = false;
       clearTimeout(musicTimer);
       musicTimer = null;
       for (const v of activeVoices) {
@@ -1647,10 +1654,11 @@
     introStarted = false;
     introToken++;
     nextAmbient = 0;
+    started = true;
     setSound(false, true);
-    go("intro");
-    updateDots("intro");
-    setTimeout(startIntroShow, 700);
+    go("memory");
+    updateDots("memory");
+    setTimeout(() => setSound(true, true), 380);
   });
 
   /* ---------------- pointer interactions ---------------- */
@@ -1700,19 +1708,21 @@
     }
   });
 
-  if (bootJump && order.includes(bootJump) && bootJump !== "intro") {
+  if (bootJump && order.includes(bootJump)) {
     started = true;
     updateDots(bootJump);
     go(bootJump);
   } else {
-    updateDots("intro");
+    started = true;
+    updateDots("memory");
+    go("memory");
   }
 
   const unlockMusic = () => {
     const ac = initAudio();
     if (!ac) return;
     ac.resume().then(() => {
-      if (soundOn) scheduleMusic();
+      if (soundOn && !musicTimer && !musicScheduled) scheduleMusic();
     }).catch(() => {});
   };
   window.addEventListener("pointerdown", unlockMusic, { once: true, capture: true, passive: true });
